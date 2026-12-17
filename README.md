@@ -1,9 +1,4 @@
-<h1 align="absmiddle">
-  <img width="46" src="./public/favicon.svg" align="left" />
-  Artificial Liabilities
-</h1>
-
-![hero screenshot](./.github/screenshot_002.png)
+![hero screenshot](./public/og-image.png)
 
 A research dashboard for one question: is the AI infrastructure build-out
 creating unsustainable overcapacity, leverage, and credit risk? It tracks nine
