@@ -11,7 +11,7 @@ import { type ReactNode, useEffect } from "react";
 import { BrandMark } from "~/components/BrandMark";
 import { ExternalLink } from "~/components/ExternalLink";
 import { useSlidingIndicator } from "~/components/useSlidingIndicator";
-import { DEFAULT_IMAGE, SITE_NAME, SITE_URL } from "~/lib/seo";
+import { DEFAULT_IMAGE, DEFAULT_IMAGE_ALT, SITE_NAME, SITE_URL } from "~/lib/seo";
 import { CACHE_CONTROL } from "~/server/cache-control";
 import { getLastUpdated } from "~/server/data";
 import styles from "~/styles.css?url";
@@ -39,7 +39,7 @@ export const Route = createRootRoute({
       { property: "og:image", content: DEFAULT_IMAGE },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: SITE_NAME },
+      { property: "og:image:alt", content: DEFAULT_IMAGE_ALT },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "twitter:title",
@@ -50,7 +50,7 @@ export const Route = createRootRoute({
         content: "Tracking the balance sheet behind the AI build-out.",
       },
       { name: "twitter:image", content: DEFAULT_IMAGE },
-      { name: "twitter:image:alt", content: SITE_NAME },
+      { name: "twitter:image:alt", content: DEFAULT_IMAGE_ALT },
       {
         "script:ld+json": {
           "@context": "https://schema.org",
