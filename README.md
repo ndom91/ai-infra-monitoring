@@ -1,4 +1,7 @@
-# Artificial Liabilities
+<h1 align="absmiddle">
+  <img width="46" src="./public/favicon.svg" align="left" />
+  Artificial Liabilities
+</h1>
 
 ![hero screenshot](./.github/screenshot_002.png)
 
