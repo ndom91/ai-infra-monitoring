@@ -1,4 +1,4 @@
-![hero screenshot](./public/og-image.png)
+[![hero screenshot](./public/og-image.png)](https://artificialliabilities.com)
 
 A research dashboard for one question: is the AI infrastructure build-out
 creating unsustainable overcapacity, leverage, and credit risk? It tracks nine
