@@ -1,6 +1,6 @@
 # Artificial Liabilities
 
-![hero screenshot](./.github/screenshot_001.png)
+![hero screenshot](./.github/screenshot_002.png)
 
 A research dashboard for one question: is the AI infrastructure build-out
 creating unsustainable overcapacity, leverage, and credit risk? It tracks nine
