@@ -9,7 +9,7 @@ export const HOLLOW = "#0b0b0c";
 const SURFACE = "#141415"; // --surface
 const LINE = "#2c2c2f"; // --line
 const TEXT = "#f2f2f2"; // --text
-const READING = "#c9c9cc"; // --reading
+export const READING = "#c9c9cc"; // --reading
 
 export const LINE_WIDTH = 1.8;
 

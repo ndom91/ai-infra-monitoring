@@ -4,16 +4,17 @@ import { Chapter, ChapterCharts, type ChapterDef, ChapterHeader } from "~/compon
 import { DivergenceChart } from "~/components/DivergenceChart";
 import { InfoTip } from "~/components/InfoTip";
 import { RiskRead, readStatus } from "~/components/RiskRead";
+import { StaleNotice } from "~/components/StaleNotice";
 import { StepNav, type StepTile } from "~/components/StepNav";
 import { StoryChart } from "~/components/StoryChart";
 import { TimeChart } from "~/components/TimeChart";
 import { EXPLAINERS, type Explainer } from "~/domain/explainers";
-import { type Freshness, freshnessSuffix } from "~/domain/freshness";
+import { type Freshness, freshnessSuffix, worstFreshness } from "~/domain/freshness";
 import { homeFigures, usdShort } from "~/domain/narrative";
 import { formatDate, formatValue } from "~/lib/format";
 import { pageHead } from "~/lib/seo";
 import type { Point } from "~/metrics/changes";
-import { getOverviewData } from "~/server/overview";
+import { type Divergence, getOverviewData } from "~/server/overview";
 import { stepAlertDetail } from "~/server/overview-signals";
 import { Route as RootRoute } from "./__root";
 
@@ -62,6 +63,21 @@ const CHAPTERS = {
   strain: chapter("warnings", "Where the chain strains"),
 };
 const TOTAL = 5;
+
+// Which side of a pair is out of date, and where its lines stop.
+function PairStaleNotice({ lines }: { lines: Divergence["lines"] }) {
+  const old = lines.filter((l) => freshnessSuffix(l.freshness));
+  const end = lines
+    .map((l) => l.points.at(-1)?.periodEnd ?? "")
+    .sort()
+    .at(-1);
+  if (!end) return null;
+  return (
+    <StaleNotice state={worstFreshness(old.flatMap((l) => l.freshness ?? []))}>
+      These lines end on {formatDate(end)}. Not up to date: {old.map((l) => l.label).join("; ")}.
+    </StaleNotice>
+  );
+}
 
 // "More on credit →", then the detail page's own chapters.
 function MoreLink({ children, sections }: { children: ReactNode; sections?: ReactNode }) {
@@ -165,6 +181,8 @@ function Home() {
               dek="Extra interest over US Treasuries, percentage points"
               source="Source: ICE BofA bond indexes, via FRED. Updated daily."
               info={EXPLAINERS.hySpreads}
+              freshness={freshness.ccc}
+              latest={ccc}
               footer={
                 <MoreLink
                   sections={[
@@ -221,6 +239,8 @@ function Home() {
               dek="Microsoft, Alphabet, Amazon, Meta, Oracle · 12-month totals"
               source="Source: company filings via SEC EDGAR. Quarterly; 12-month totals are calculated."
               info={EXPLAINERS.capexIntensityHyper}
+              freshness={freshness.fcf}
+              latest={capex}
             >
               {(title) => (
                 <TimeChart
@@ -248,6 +268,8 @@ function Home() {
               dek="CoreWeave · 12-month totals"
               source="Source: CoreWeave filings via SEC EDGAR. 12-month totals are calculated."
               info={EXPLAINERS.capexIntensityNeo}
+              freshness={freshness.crwv}
+              latest={story.neocloud.capexTtm.at(-1)}
             >
               {(title) => (
                 <TimeChart
@@ -308,6 +330,8 @@ function Home() {
               dek="Nvidia H100 · per GPU per hour: machine list price ÷ GPUs · calculated"
               source="Source: AWS and Azure public price lists, US East. List prices exclude negotiated discounts."
               info={EXPLAINERS.gpuListPrice}
+              freshness={freshness.aws}
+              latest={aws}
             >
               {(title) => (
                 <TimeChart
@@ -327,6 +351,8 @@ function Home() {
               dek="Resale index of used data-center GPUs · H1 2025 = 100"
               source="Source: American Compute GPU Resale Index, entered by hand with credit. Monthly."
               info={EXPLAINERS.gpuResale}
+              freshness={freshness.resale}
+              latest={story.resale.index.at(-1)}
             >
               {(title) => (
                 <TimeChart
@@ -364,6 +390,8 @@ function Home() {
               dek="Vacancy, %"
               source="Source: CBRE North America Data Center Trends, half-yearly. Entered by hand with a quote from each report."
               info={EXPLAINERS.vacancy}
+              freshness={freshness.vacancy}
+              latest={vacancy}
             >
               {(title) => (
                 <TimeChart
@@ -382,6 +410,8 @@ function Home() {
               dek="Under construction, MW"
               source="Source: CBRE North America Data Center Trends, half-yearly. Entered by hand with a quote from each report."
               info={EXPLAINERS.construction}
+              freshness={freshness.construction}
+              latest={story.buildings.construction.at(-1)}
             >
               {(title) => (
                 <TimeChart
@@ -425,7 +455,7 @@ function Home() {
             total={TOTAL}
             chapter={CHAPTERS.strain}
             question="Are two steps pulling apart?"
-            lede="Each pair sets one step against another, each line on its own scale. They show what happened, not why."
+            lede="Each pair sets one step against another, each on its own scale. They show what happened, not why."
           />
           <div className="strain-grid">
             {divergences.map((d) => (
@@ -442,6 +472,7 @@ function Home() {
                     />
                   </div>
                   <p className="story-dek">Watch for: {d.pattern}</p>
+                  <PairStaleNotice lines={d.lines} />
                 </div>
                 <div className="story-chart-body">
                   {d.awaiting ? (

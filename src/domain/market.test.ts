@@ -31,6 +31,11 @@ describe("market helpers", () => {
     expect(chipName("RTX 4090 24GB")).toBe("RTX 4090");
   });
 
+  it("keeps a price index with no GPU out of every cohort", () => {
+    const index = { ...s("fred.PCU518210518210", "", 124.79), entity: null };
+    expect(rentalCohorts([index])).toEqual([]);
+  });
+
   it("labels offers by seller and tier", () => {
     expect(offerLabel({ id: "aws.h100.us-east-1.ondemand" })).toBe("AWS on-demand");
     expect(offerLabel({ id: "azure.h100.eastus2.spot" })).toBe("Azure spot");

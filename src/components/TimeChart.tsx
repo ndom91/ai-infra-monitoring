@@ -19,6 +19,7 @@ import { GRID, TICK, timeAxis } from "./chartAxis";
 import { chartData, flagStepChanges, type GapPoint, hasGap, wrapText } from "./chartGaps";
 import { HOLLOW, LINE_WIDTH } from "./chartTheme";
 import { isDerivedKind, sortTooltipDescending } from "./chartTooltip";
+import { endLabels, endLabelWidth } from "./endLabels";
 
 Chart.register(TimeScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
@@ -124,10 +125,12 @@ export function TimeChart({
           role="img"
           aria-label={ariaLabel}
           data={{ datasets }}
+          plugins={[endLabels]}
           options={{
             responsive: true,
             maintainAspectRatio: false,
             animation: false,
+            layout: { padding: (ctx) => ({ right: endLabelWidth(ctx.chart) }) },
             interaction: { mode: "nearest", axis: "x", intersect: false },
             plugins: {
               // Drawn as HTML below the chart; see ChartLegend.

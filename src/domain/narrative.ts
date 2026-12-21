@@ -203,18 +203,25 @@ export function rentalStory(awsH100: Point[], azureH100: Point[]): Story | null 
   return { headline, body };
 }
 
-export function resaleStory(index: Point[]): Story | null {
+function resaleHeadline(change: number, asOf: string, state?: Freshness): string {
+  const flat = Math.abs(change) <= 0.02;
+  const direction = change < 0 ? "less" : "more";
+  // Out-of-date data is put in the past and dated, never "than six months ago".
+  if (freshnessSuffix(state)) {
+    const when = monthYear(asOf);
+    if (flat) return `Used data-center GPU prices were flat over the six months to ${when}`;
+    return `In ${when}, used data-center GPUs resold for ${pct(change)} ${direction} than six months earlier`;
+  }
+  if (flat) return "Used data-center GPU prices are flat over six months";
+  return `Used data-center GPUs resell for ${pct(change)} ${direction} than six months ago`;
+}
+
+export function resaleStory(index: Point[], state?: Freshness): Story | null {
   const now = index.at(-1);
   const c = changeOver(index, 182);
   if (!now || !c || c.pct == null) return null;
-  const headline =
-    c.pct < -0.02
-      ? `Used data-center GPUs resell for ${pct(c.pct)} less than six months ago`
-      : c.pct > 0.02
-        ? `Used data-center GPUs resell for ${pct(c.pct)} more than six months ago`
-        : "Used data-center GPU prices are flat over six months";
   return {
-    headline,
+    headline: resaleHeadline(c.pct, now.periodEnd, state),
     body: [
       `An index of completed sales stood at ${now.value.toFixed(0)} in ${monthYear(now.periodEnd)}, where 100 is the level of the first half of 2025.`,
       "Many GPU loans use the chips themselves as collateral. If resale values fall faster than loans are repaid, lenders are less protected.",

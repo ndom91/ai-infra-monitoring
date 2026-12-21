@@ -1415,7 +1415,31 @@ code {
   margin-bottom: 16px;
 }
 
-.dual-axis-note {
+.chapter-source + .chapter-charts {
+  margin-top: 28px;
+}
+
+.chart-stale {
+  color: var(--reading);
+  font: var(--fs-12) / var(--lh-12) var(--sans);
+  margin: -8px 0 14px;
+}
+
+/* A pair of plots, one above the other, each named above its own axis. */
+.pair-label {
+  display: flex;
+  gap: 6px;
+  color: var(--reading);
+  font: var(--fs-12) / var(--lh-12) var(--sans);
+  margin: 0 0 6px;
+}
+
+.pair-label > .chart-legend-swatch.line {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+.pair-note {
   color: var(--muted);
   font: var(--fs-12) / var(--lh-12) var(--sans);
   margin: 2px 0 0;

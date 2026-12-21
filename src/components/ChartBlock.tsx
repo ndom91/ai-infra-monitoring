@@ -22,6 +22,9 @@ type Props = {
   // Bare numbers on the y-axis, for long units such as an index base.
   bareTicks?: boolean;
   height?: number;
+  // Plot only the first this-many series, so pass them largest first. The
+  // table still lists every one.
+  maxLines?: number;
 };
 
 export function ChartBlock({
@@ -36,8 +39,10 @@ export function ChartBlock({
   stats = true,
   bareTicks,
   height,
+  maxLines,
 }: Props) {
   const withData = series.filter((s) => s.points.length > 0);
+  const plotted = withData.slice(0, maxLines);
   const units = new Set(series.map((s) => s.unit));
   return (
     // Two children, a head and a body, so charts in a row can share a head row.
@@ -54,7 +59,7 @@ export function ChartBlock({
             stepped={stepped}
             rebase={rebase || units.size > 1}
             minUnit={series.every((s) => LOW_FREQUENCY.has(s.cadence)) ? "month" : "day"}
-            lines={withData.map((s) => ({
+            lines={plotted.map((s) => ({
               label: labelOf(s),
               points: s.points,
               // A stepped line holds its value on purpose, so it has no gaps.
@@ -79,6 +84,11 @@ export function ChartBlock({
             )}
           </div>
         )}
+        {plotted.length < withData.length ? (
+          <p className="chart-gap-note">
+            The chart shows the {plotted.length} largest. All {withData.length} are in the table.
+          </p>
+        ) : null}
         {stats && series.length > 0 && <SeriesStats series={series} />}
       </div>
     </div>

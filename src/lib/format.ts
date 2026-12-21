@@ -78,15 +78,17 @@ export function formatDateTime(iso: string) {
 // accent. Violet and sand differ in both hue and lightness, so a two-line
 // chart stays readable under red-green colour blindness. Sand is lighter and
 // yellower than --warning on purpose: a line must never pass for a status.
+// Any two of the eight stay apart in normal vision and under red-green colour
+// blindness (OKLab distance x100 of at least 15 and 8). Keep that when editing.
 export const PALETTE = [
   "#a08bff", // violet (accent): the subject line, or line 1
   "#d9c39a", // sand: first comparison
-  "#6fd0d6", // cyan
-  "#f29ac2", // pink
-  "#8fb3ff", // blue
-  "#f2f2f2", // white
-  "#9a9aa0", // grey
-  "#7d8db8", // slate
+  "#25aabe", // teal
+  "#a947a3", // magenta
+  "#9f9037", // olive
+  "#2cecf5", // bright cyan
+  "#425bdd", // blue
+  "#636363", // grey
 ];
 
 // Past the end of the palette colours repeat, so each further lap gets a

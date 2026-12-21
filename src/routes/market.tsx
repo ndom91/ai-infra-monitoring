@@ -24,7 +24,6 @@ import {
   priceRange,
   priceSpread,
   rentalCohorts,
-  UNNAMED_COHORT,
 } from "~/domain/market";
 import { PAGE_PARAMS } from "~/domain/page-params";
 import { parseRange, type RangeKey } from "~/domain/ranges";
@@ -120,7 +119,10 @@ function SeriesTables({ series }: { series: SeriesView[] }) {
 function MarketPage() {
   const { series } = Route.useLoaderData();
   const { range } = Route.useSearch();
-  const cohorts = rentalCohorts(series.filter((s) => s.indicator === "gpu_rental"));
+  const rental = series.filter((s) => s.indicator === "gpu_rental");
+  const cohorts = rentalCohorts(rental);
+  // Price indexes filed under GPU rental: background, not a price per GPU-hour.
+  const priceIndexes = rental.filter((s) => s.entity === null);
   const datacenter = cohorts.filter((c) => c.kind === "datacenter");
   const consumer = cohorts.filter((c) => c.kind === "consumer");
   const resale = series.filter((s) => s.indicator === "gpu_resale");
@@ -157,10 +159,9 @@ function MarketPage() {
 
   const h100 = datacenter.find((c) => cohortCode(c) === "h100");
   const listStats: Stat[] = [
-    // The unnamed cohort is not a GPU, so it has no AWS price to show.
-    ...datacenter
-      .filter((c) => c.entity !== UNNAMED_COHORT)
-      .map((c) => latestChangeStat(`Nvidia ${c.chip} on AWS`, findOffer(c, "aws", "ondemand"))),
+    ...datacenter.map((c) =>
+      latestChangeStat(`Nvidia ${c.chip} on AWS`, findOffer(c, "aws", "ondemand")),
+    ),
     latestChangeStat("Nvidia H100 on Azure", h100 && findOffer(h100, "azure", "ondemand")),
   ];
 
@@ -230,6 +231,16 @@ function MarketPage() {
             Source: AWS Price List and Azure Retail Prices, plus smaller providers' published rates.
             List prices exclude negotiated discounts.
           </p>
+          {priceIndexes.length > 0 ? (
+            <ChapterCharts one>
+              <ChartBlock
+                title="Background: hosting and data-processing prices"
+                subtitle="US producer price index, December 2000 = 100 · covers the whole hosting industry, not GPU rental"
+                series={priceIndexes}
+                bareTicks
+              />
+            </ChapterCharts>
+          ) : null}
           <ChapterFooter>
             <SeriesTables series={dcSeries} />
             <IndicatorNotes def={indicatorById("gpu_rental")} />

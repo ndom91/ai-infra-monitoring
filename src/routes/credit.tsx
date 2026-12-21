@@ -158,6 +158,9 @@ function CreditPage() {
 
   // Debt by company headline figures.
   const latestEnd = debt.current[0]?.latest?.periodEnd;
+  const debtBySize = [...debt.current].sort(
+    (a, b) => (b.latest?.value ?? 0) - (a.latest?.value ?? 0),
+  );
   const carrying = debt.current.reduce((sum, s) => sum + (s.latest?.value ?? 0), 0);
   const ownIssued = issued.filter((i) => i.ticker === company && i.kind !== "loan");
 
@@ -391,7 +394,8 @@ function CreditPage() {
               title={`${borrower?.name ?? company}: debt by instrument`}
               info={EXPLAINERS.instrumentDebt}
               subtitle="Carrying amount at each filing date · instruments with a balance at the latest one"
-              series={debt.current}
+              series={debtBySize}
+              maxLines={6}
               labelOf={instrumentLabel}
               emptyReason="No instrument-level debt has been collected from this company's filings yet."
             />

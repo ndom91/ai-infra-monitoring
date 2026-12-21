@@ -77,6 +77,9 @@ describe("narrative", () => {
     expect(resaleStory(idx)?.headline).toBe(
       "Used data-center GPUs resell for 23% less than six months ago",
     );
+    expect(resaleStory(idx, "stale")?.headline).toBe(
+      "In August 2026, used data-center GPUs resold for 23% less than six months earlier",
+    );
     expect(resaleStory([])).toBeNull();
     const b = buildingsStory([p("2026-06-30", 1.4)]);
     expect(b?.headline).toBe("Data centers are nearly full: only 1.4% of space is empty");

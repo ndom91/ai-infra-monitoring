@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 import type { Explainer } from "~/domain/explainers";
+import type { Freshness } from "~/domain/freshness";
 import type { Story } from "~/domain/narrative";
+import { formatDate } from "~/lib/format";
+import type { Point } from "~/metrics/changes";
 import { Disclosure } from "./Disclosure";
 import { InfoTip } from "./InfoTip";
+import { StaleNotice } from "./StaleNotice";
 
 // One headline finding: headline stating the result, chart, plain-English
 // paragraphs, and a small source line. Renders a quiet placeholder when the
@@ -14,6 +18,8 @@ export function StoryChart({
   info,
   fallbackTitle,
   footer,
+  freshness,
+  latest,
   children,
 }: {
   story: Story | null;
@@ -24,6 +30,9 @@ export function StoryChart({
   // Shown under the source, in the paragraph's column, so opening the
   // evidence beside it does not push it down.
   footer?: ReactNode;
+  // State and last point of the data behind the headline, for the stale notice.
+  freshness?: Freshness;
+  latest?: Point;
   // A chart, or a function of the headline for charts that need it as a name.
   children: ReactNode | ((title: string) => ReactNode);
 }) {
@@ -37,6 +46,11 @@ export function StoryChart({
           {info && <InfoTip label={title} info={info} />}
         </div>
         <p className="story-dek">{dek}</p>
+        {latest ? (
+          <StaleNotice state={freshness}>
+            The latest figure is from {formatDate(latest.periodEnd)}.
+          </StaleNotice>
+        ) : null}
       </div>
       <div className="story-chart-body">
         {story ? (

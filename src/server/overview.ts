@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { SEC_COMPANIES } from "~/domain/companies";
-import { worstFreshness } from "~/domain/freshness";
+import { type Freshness, worstFreshness } from "~/domain/freshness";
 import {
   buildingsStory,
   capexStory,
@@ -22,7 +22,13 @@ import { loadSection } from "./data";
 import { RISK_READ_ALERT_LIMIT, riskReadFromAlerts, stepReads } from "./overview-signals";
 import type { ObsPoint, SeriesView } from "./views";
 
-export type DivergenceLine = { label: string; unit: string; points: Point[] };
+export type DivergenceLine = {
+  label: string;
+  unit: string;
+  points: Point[];
+  // Worst state of the series behind the line.
+  freshness?: Freshness;
+};
 
 export type Divergence = {
   id: string;
@@ -124,6 +130,17 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
   const get = (id: string) =>
     pts(raw.get(id)).filter((p) => !CREDIT_IDS.includes(id) || p.periodEnd >= creditFrom);
 
+  // What each homepage figure admits to: the worst state of the series behind it.
+  const freshOf = (...ids: string[]) =>
+    worstFreshness(
+      ids.flatMap((id) => {
+        const s = rest.series.find((x) => x.id === id);
+        return s ? [s.freshness] : [];
+      }),
+    );
+  const capexIds = HYPERSCALERS.map((t) => `sec.${t}.capex`);
+  const fcfIds = [...capexIds, ...HYPERSCALERS.map((t) => `sec.${t}.ocf`)];
+
   // --- Divergence watch ---
   const hyperCapexTtm = sumAligned(HYPERSCALERS.map((t) => ttm(get(`sec.${t}.capex`))));
   const hyperFcfTtm = sumAligned(
@@ -166,12 +183,18 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
         note: "AWS H100 list price, taken at each quarter end. Company fiscal quarters are matched to the nearest calendar quarter.",
       },
       [
-        { label: "Hyperscaler capex, last 12 months (total)", unit: "USD", points: hyperCapexTtm },
+        {
+          label: "Hyperscaler capex, last 12 months (total)",
+          unit: "USD",
+          points: hyperCapexTtm,
+          freshness: freshOf(...capexIds),
+        },
         ...(rental
           ? [
               {
                 label: rental.label,
                 unit: rental.unit,
+                freshness: rental.freshness,
                 points: resampleAt(
                   pts(raw.get(rental.id)),
                   hyperCapexTtm.map((p) => p.periodEnd),
@@ -190,10 +213,16 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
         note: "Junk-bond borrowing cost, taken at each CoreWeave quarter end.",
       },
       [
-        { label: "CoreWeave order book (RPO)", unit: "USD", points: crwvRpo },
+        {
+          label: "CoreWeave order book (RPO)",
+          unit: "USD",
+          points: crwvRpo,
+          freshness: freshOf("sec.CRWV.rpo"),
+        },
         {
           label: "Junk-bond borrowing cost",
           unit: "%",
+          freshness: freshOf("fred.BAMLH0A0HYM2"),
           points: resampleAt(
             hyOas,
             crwvRpo.map((p) => p.periodEnd),
@@ -210,12 +239,18 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
         note: "Resale index, taken at each CoreWeave quarter end.",
       },
       [
-        { label: "CoreWeave long-term debt", unit: "USD", points: crwvDebt },
+        {
+          label: "CoreWeave long-term debt",
+          unit: "USD",
+          points: crwvDebt,
+          freshness: freshOf("sec.CRWV.debt"),
+        },
         ...(resale
           ? [
               {
                 label: resale.label,
                 unit: resale.unit,
+                freshness: resale.freshness,
                 points: resampleAt(
                   pts(raw.get(resale.id)),
                   crwvDebt.map((p) => p.periodEnd),
@@ -235,10 +270,24 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
       },
       [
         ...(construction
-          ? [{ label: construction.label, unit: "MW", points: pts(raw.get(construction.id)) }]
+          ? [
+              {
+                label: construction.label,
+                unit: "MW",
+                points: pts(raw.get(construction.id)),
+                freshness: construction.freshness,
+              },
+            ]
           : []),
         ...(preleased
-          ? [{ label: preleased.label, unit: "%", points: pts(raw.get(preleased.id)) }]
+          ? [
+              {
+                label: preleased.label,
+                unit: "%",
+                points: pts(raw.get(preleased.id)),
+                freshness: preleased.freshness,
+              },
+            ]
           : []),
       ],
       "Needs construction and pre-rented figures from the same publisher.",
@@ -256,6 +305,7 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
           label: "Hyperscaler free cash flow, last 12 months (total)",
           unit: "USD",
           points: hyperFcfTtm,
+          freshness: freshOf(...fcfIds),
         },
         {
           label: "Average assumed server life",
@@ -294,7 +344,10 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
       ocfTtm: crwvOcfTtm,
     },
     rental: { story: rentalStory(awsH100, azureH100), aws: awsH100, azure: azureH100 },
-    resale: { story: resaleStory(resaleIdx), index: resaleIdx },
+    resale: {
+      story: resaleStory(resaleIdx, freshOf("gpu_resale.amcompute.basket_index")),
+      index: resaleIdx,
+    },
     buildings: {
       story: buildingsStory(vacancy),
       constructionStory: constructionStory(constructionMw, preleasedPct),
@@ -304,19 +357,10 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
     },
   };
 
-  // What each homepage figure admits to: the worst state of the series behind it.
-  const freshOf = (...ids: string[]) =>
-    worstFreshness(
-      ids.flatMap((id) => {
-        const s = rest.series.find((x) => x.id === id);
-        return s ? [s.freshness] : [];
-      }),
-    );
-  const fcfIds = HYPERSCALERS.flatMap((t) => [`sec.${t}.capex`, `sec.${t}.ocf`]);
   const freshness: HomeFreshness = {
     ccc: freshOf("fred.BAMLH0A3HYC"),
     hy: freshOf("fred.BAMLH0A0HYM2"),
-    capex: freshOf(...HYPERSCALERS.map((t) => `sec.${t}.capex`)),
+    capex: freshOf(...capexIds),
     fcf: freshOf(...fcfIds),
     crwv: freshOf("sec.CRWV.capex", "sec.CRWV.ocf"),
     aws: freshOf("aws.h100.us-east-1.ondemand"),
