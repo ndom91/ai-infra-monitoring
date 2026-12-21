@@ -1,3 +1,6 @@
+// The reading band starts this share of the viewport height from the top.
+export const BAND_TOP = 0.15;
+
 // Which chapter the sticky rail and phone bar should show.
 //
 // `visible` holds the chapters currently in the reading band, `tops` each

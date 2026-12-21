@@ -244,7 +244,14 @@ function FundamentalsPage() {
   const total = chapters.length;
 
   const picker = (variant: "rail" | "row") => (
-    <EntityPicker companies={SEC_COMPANIES} active={company} variant={variant} label="Company" />
+    <EntityPicker
+      companies={SEC_COMPANIES}
+      active={company}
+      variant={variant}
+      label="Company"
+      // The phone row already sits inside this chapter.
+      scrollTo={variant === "rail" ? cash.slug : undefined}
+    />
   );
   const hasDebtPage = SEC_DEBT_COMPANIES.some((c) => c.ticker === company);
 

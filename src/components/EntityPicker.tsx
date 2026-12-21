@@ -1,8 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type MouseEvent, type ReactNode } from "react";
 import { COMPANY_GROUP_LABELS, type CompanyGroup, type SecCompany } from "~/domain/companies";
+import { glideDownTo, isPlainClick } from "./scrollToChapter";
 
-function Chip({ company, active }: { company: SecCompany; active: boolean }) {
+function Chip({
+  company,
+  active,
+  scrollTo,
+}: {
+  company: SecCompany;
+  active: boolean;
+  scrollTo?: string;
+}) {
   return (
     <Link
       to="."
@@ -11,6 +20,10 @@ function Chip({ company, active }: { company: SecCompany; active: boolean }) {
       hash={(prev) => prev ?? ""}
       // Switching company should not jump back to the top of the page.
       resetScroll={false}
+      hashScrollIntoView={false}
+      onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+        if (scrollTo && isPlainClick(e)) glideDownTo(scrollTo);
+      }}
       aria-current={active ? "true" : undefined}
       // The name starts with the visible ticker.
       aria-label={`${company.ticker}, ${company.name}`}
@@ -28,11 +41,15 @@ export function EntityPicker({
   active,
   variant,
   label,
+  scrollTo,
 }: {
   companies: SecCompany[];
   active: string;
   variant: "rail" | "row";
   label: string;
+  // First section about the picked company. Readers still above it are taken
+  // there on a pick; otherwise nothing on their screen would change.
+  scrollTo?: string;
 }) {
   const groups = (Object.keys(COMPANY_GROUP_LABELS) as CompanyGroup[]).filter((g) =>
     companies.some((c) => c.group === g),
@@ -47,7 +64,7 @@ export function EntityPicker({
             {companies
               .filter((c) => c.group === g)
               .map((c) => (
-                <Chip key={c.ticker} company={c} active={c.ticker === active} />
+                <Chip key={c.ticker} company={c} active={c.ticker === active} scrollTo={scrollTo} />
               ))}
           </Fragment>
         ))}
@@ -63,7 +80,7 @@ export function EntityPicker({
             {companies
               .filter((c) => c.group === g)
               .map((c) => (
-                <Chip key={c.ticker} company={c} active={c.ticker === active} />
+                <Chip key={c.ticker} company={c} active={c.ticker === active} scrollTo={scrollTo} />
               ))}
           </div>
         </div>

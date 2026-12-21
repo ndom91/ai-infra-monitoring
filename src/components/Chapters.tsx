@@ -1,7 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SIGNAL_LABELS, type Signal } from "~/domain/chapterSignals";
-import { pickActiveChapter } from "./activeChapter";
+import { BAND_TOP, pickActiveChapter } from "./activeChapter";
 import { Chevron, Disclosure } from "./Disclosure";
 import { SignalDot, SignalLegend } from "./SignalDot";
 import { type Stat, StatList } from "./StatList";
@@ -154,9 +154,6 @@ export function ChapterMore({ summary, children }: { summary: string; children: 
     </Disclosure>
   );
 }
-
-// The reading band starts this share of the viewport height from the top.
-const BAND_TOP = 0.15;
 
 // The chapter whose section is nearest the top of the viewport.
 function useActiveChapter(slugs: string[]) {

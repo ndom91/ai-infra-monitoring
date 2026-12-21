@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { type MouseEvent, useCallback } from "react";
+import { BAND_TOP } from "./activeChapter";
 
 // The scroll animates in JS rather than with `behavior: "smooth"`: browsers
 // whose smooth scrolling is switched off (a Vivaldi setting, a Chromium
@@ -40,11 +41,28 @@ function animateScrollTo(top: number) {
   frame = requestAnimationFrame(step);
 }
 
+// Glides to a section; CSS scroll-margin keeps it clear of sticky bars.
+function glideTo(el: HTMLElement) {
+  const margin = Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const top = el.getBoundingClientRect().top + window.scrollY - margin;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.scrollTo({ top, behavior: "instant" });
+  } else {
+    animateScrollTo(top);
+  }
+}
+
+// Glides down to a section the reader has not reached yet. Does nothing once
+// it is the one being read, or is above, so nobody is pulled back up.
+export function glideDownTo(id: string) {
+  const el = document.getElementById(id);
+  if (el && el.getBoundingClientRect().top > window.innerHeight * BAND_TOP) glideTo(el);
+}
+
 // Moves to a section on the same page. The router records the hash (search
 // params such as ?range= are kept, and the entry is replaced so Back is not
 // one step per jump) but is told not to scroll: it would jump to the hash
-// before the animation could run. CSS scroll-margin keeps the section clear
-// of sticky bars.
+// before the animation could run.
 export function useScrollToChapter() {
   const router = useRouter();
   // Stable, so effects can depend on it without re-running.
@@ -52,13 +70,7 @@ export function useScrollToChapter() {
     (id: string) => {
       const el = document.getElementById(id);
       if (!el) return;
-      const margin = Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-      const top = el.getBoundingClientRect().top + window.scrollY - margin;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        window.scrollTo({ top, behavior: "instant" });
-      } else {
-        animateScrollTo(top);
-      }
+      glideTo(el);
       void router.navigate({
         to: ".",
         search: true,
