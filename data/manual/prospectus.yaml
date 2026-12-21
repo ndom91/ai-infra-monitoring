@@ -1,0 +1,266 @@
+# Headline figures from IPO prospectuses, for companies that have not filed a
+# 10-K or 10-Q yet. Fundamentals shows them until the sec collector has data.
+#
+# Ids are prospectus.TICKER.metric_COLUMN, where the column is the prospectus's
+# own: `fy` (last full year) or `9m` (year to date). Balances sit in the column
+# they close. The two columns cover different lengths of time, so they are
+# separate series and are never charted as one line.
+
+series:
+  - id: prospectus.ANT.revenue_fy
+    indicator: capex_cashflow
+    label: "Anthropic revenue, 2025"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Revenue as reported in the statement of operations."
+    observations:
+      - period_start: 2025-01-01
+        period_end: 2025-12-31
+        value: 4585000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Revenue $ 41 $ 386 $ 4,585 $ 2,545 $ 33,242"
+        note: "Consolidated Statements of Operations, in millions. Columns: 2023, 2024, 2025, nine months 2025, nine months 2026 (unaudited)."
+
+  - id: prospectus.ANT.revenue_9m
+    indicator: capex_cashflow
+    label: "Anthropic revenue, nine months to 30 Sep 2026"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Revenue as reported in the statement of operations."
+    observations:
+      - period_start: 2026-01-01
+        period_end: 2026-09-30
+        value: 33242000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Revenue $ 41 $ 386 $ 4,585 $ 2,545 $ 33,242"
+        note: "Consolidated Statements of Operations, in millions. Columns: 2023, 2024, 2025, nine months 2025, nine months 2026 (unaudited)."
+
+  - id: prospectus.ANT.ocf_fy
+    indicator: capex_cashflow
+    label: "Anthropic operating cash flow, 2025"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Net cash provided by (used in) operating activities."
+    observations:
+      - period_start: 2025-01-01
+        period_end: 2025-12-31
+        value: -2637000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Net cash provided by (used in) operating activities (1,627) (5,692) (2,637) (2,024) 6,569"
+        note: "Consolidated Statements of Cash Flows, in millions. Columns: 2023, 2024, 2025, nine months 2025, nine months 2026 (unaudited)."
+
+  - id: prospectus.ANT.ocf_9m
+    indicator: capex_cashflow
+    label: "Anthropic operating cash flow, nine months to 30 Sep 2026"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Net cash provided by (used in) operating activities."
+    observations:
+      - period_start: 2026-01-01
+        period_end: 2026-09-30
+        value: 6569000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Net cash provided by (used in) operating activities (1,627) (5,692) (2,637) (2,024) 6,569"
+        note: "Consolidated Statements of Cash Flows, in millions. Columns: 2023, 2024, 2025, nine months 2025, nine months 2026 (unaudited)."
+
+  - id: prospectus.ANT.capex_fy
+    indicator: capex_cashflow
+    label: "Anthropic capital spending, 2025"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Purchases of property and equipment, shown as a positive number. Leaves out prepayments for leased assets and equipment ($54 million in 2025, $1,955 million in the nine months to 30 Sep 2026), which the filing lists separately."
+    observations:
+      - period_start: 2025-01-01
+        period_end: 2025-12-31
+        value: 131000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Purchases of property and equipment (2) (15) (131) (111) (925)"
+        note: "Consolidated Statements of Cash Flows, in millions. Columns: 2023, 2024, 2025, nine months 2025, nine months 2026 (unaudited)."
+
+  - id: prospectus.ANT.capex_9m
+    indicator: capex_cashflow
+    label: "Anthropic capital spending, nine months to 30 Sep 2026"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Purchases of property and equipment, shown as a positive number. Leaves out prepayments for leased assets and equipment ($54 million in 2025, $1,955 million in the nine months to 30 Sep 2026), which the filing lists separately."
+    observations:
+      - period_start: 2026-01-01
+        period_end: 2026-09-30
+        value: 925000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Purchases of property and equipment (2) (15) (131) (111) (925)"
+        note: "Consolidated Statements of Cash Flows, in millions. Columns: 2023, 2024, 2025, nine months 2025, nine months 2026 (unaudited)."
+
+  - id: prospectus.ANT.fcf_fy
+    indicator: capex_cashflow
+    label: "Anthropic free cash flow, 2025"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Operating cash flow minus purchases of property and equipment. Not a figure Anthropic reports."
+    observations:
+      - period_start: 2025-01-01
+        period_end: 2025-12-31
+        value: -2768000000
+        kind: calculated
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Net cash provided by (used in) operating activities (1,627) (5,692) (2,637) (2,024) 6,569; Purchases of property and equipment (2) (15) (131) (111) (925)"
+        note: "Calculated: -2,637 - 131 = -2,768 (USD millions)."
+
+  - id: prospectus.ANT.fcf_9m
+    indicator: capex_cashflow
+    label: "Anthropic free cash flow, nine months to 30 Sep 2026"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Operating cash flow minus purchases of property and equipment. Not a figure Anthropic reports."
+    observations:
+      - period_start: 2026-01-01
+        period_end: 2026-09-30
+        value: 5644000000
+        kind: calculated
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Net cash provided by (used in) operating activities (1,627) (5,692) (2,637) (2,024) 6,569; Purchases of property and equipment (2) (15) (131) (111) (925)"
+        note: "Calculated: 6,569 - 925 = 5,644 (USD millions)."
+
+  - id: prospectus.ANT.cash_fy
+    indicator: capex_cashflow
+    label: "Anthropic cash and cash equivalents, at 31 Dec 2025"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Cash and cash equivalents on the balance sheet. Leaves out short-term investments ($2,889 million at 31 Dec 2025, $36,283 million at 30 Sep 2026). Before the proceeds of the November 2026 IPO."
+    observations:
+      - period_start: 2025-12-31
+        period_end: 2025-12-31
+        value: 17388000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Cash and cash equivalents $ 3,141 $ 17,388 $ 95,562"
+        note: "Consolidated Balance Sheets, in millions. Columns: 31 Dec 2024, 31 Dec 2025, 30 Sep 2026 (unaudited)."
+
+  - id: prospectus.ANT.cash_9m
+    indicator: capex_cashflow
+    label: "Anthropic cash and cash equivalents, at 30 Sep 2026"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Cash and cash equivalents on the balance sheet. Leaves out short-term investments ($2,889 million at 31 Dec 2025, $36,283 million at 30 Sep 2026). Before the proceeds of the November 2026 IPO."
+    observations:
+      - period_start: 2026-09-30
+        period_end: 2026-09-30
+        value: 95562000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Cash and cash equivalents $ 3,141 $ 17,388 $ 95,562"
+        note: "Consolidated Balance Sheets, in millions. Columns: 31 Dec 2024, 31 Dec 2025, 30 Sep 2026 (unaudited)."
+
+  - id: prospectus.ANT.convertible_notes_9m
+    indicator: capex_cashflow
+    label: "Anthropic convertible notes, face value, at 30 Sep 2026"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Principal outstanding under the note purchase agreements. The balance sheet carries the notes at fair value, which is far higher ($130,502 million at 30 Sep 2026). The filing expects them to be settled in shares rather than cash."
+    observations:
+      - period_start: 2026-09-30
+        period_end: 2026-09-30
+        value: 6203000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "Total $ 6,203 1,840,444,962"
+        note: "Table of notes outstanding under the NPAs as of September 30, 2026, principal amount in millions."
+
+  - id: prospectus.ANT.rpo_9m
+    indicator: contract_conversion
+    label: "Anthropic order book (RPO), at 30 Sep 2026"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Remaining performance obligations: deferred revenue plus amounts to be recognized under non-cancelable commitments."
+    observations:
+      - period_start: 2026-09-30
+        period_end: 2026-09-30
+        value: 13800000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "remaining performance obligations amounted to $13.8 billion"
+
+  - id: prospectus.ANT.committed_spend_9m
+    indicator: capex_cashflow
+    label: "Anthropic committed compute and lease spending, at 30 Sep 2026"
+    entity: Anthropic, PBC
+    source: Anthropic IPO prospectus (SEC Form 424B4)
+    source_url: https://www.sec.gov/edgar/browse/?CIK=2130357
+    unit: USD
+    currency: USD
+    cadence: irregular
+    methodology: "Purchase commitments and lease agreements, including leases not yet commenced. Includes agreements signed after 30 Sep 2026. Some can be terminated or depend on conditions."
+    observations:
+      - period_start: 2026-09-30
+        period_end: 2026-09-30
+        value: 900900000000
+        kind: manual
+        as_of: 2026-11-19
+        source_url: https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm
+        quote: "As of and subsequent to September 30, 2026, we have entered into purchase commitments and lease agreements, including short-term commitments, as well as leases not yet commenced, with an aggregate committed spend of approximately $900.9 billion"

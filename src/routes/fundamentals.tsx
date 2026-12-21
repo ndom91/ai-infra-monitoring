@@ -18,6 +18,7 @@ import { EntityBand, EntityPicker } from "~/components/EntityPicker";
 import { FilingEvents } from "~/components/FilingEvents";
 import { IndicatorNotes } from "~/components/IndicatorNotes";
 import { PageIntro } from "~/components/PageIntro";
+import { ProspectusTable } from "~/components/ProspectusTable";
 import { freshnessNote, type Stat } from "~/components/StatList";
 import { TermsTable } from "~/components/TermsTable";
 import { cashSignal } from "~/domain/chapterSignals";
@@ -30,6 +31,7 @@ import {
 } from "~/domain/headlines";
 import { indicatorById } from "~/domain/indicators";
 import { PAGE_PARAMS } from "~/domain/page-params";
+import { prospectusRows } from "~/domain/prospectus";
 import { parseRange, type RangeKey } from "~/domain/ranges";
 import { formatMonthYear, formatPeriod, formatValue } from "~/lib/format";
 import { pageHead } from "~/lib/seo";
@@ -90,6 +92,8 @@ const concentrationLabel = (s: SeriesView) => {
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
+const AWAITING_FILING = "Waiting for the first 10-K or 10-Q";
+
 const LIFE_SERIES = /\.(server|hpc_hardware)_useful_life$/;
 
 // Latest value with its period; `null` value when nothing is stored.
@@ -135,6 +139,11 @@ function FundamentalsPage() {
   const awaitingFundamentals =
     selected?.allowMissingPeriodicFilings &&
     !series.some((s) => s.collector === "sec" && s.entity === company);
+  const notReported = awaitingFundamentals ? AWAITING_FILING : "Not reported";
+  const needsCashFlow = awaitingFundamentals
+    ? AWAITING_FILING
+    : "Not calculated: needs positive 12-month operating cash flow";
+  const prospectus = awaitingFundamentals ? prospectusRows(series, company) : [];
   const byId = new Map(series.map((s) => [s.id, s]));
   const pick = (ids: string[]) => ids.flatMap((id) => byId.get(id) ?? []);
   const sec = (concepts: string[]) => pick(concepts.map((c) => `sec.${company}.${c}`));
@@ -284,7 +293,7 @@ function FundamentalsPage() {
                 capexOcf,
                 "12 months · calculated",
                 {
-                  missing: "Not calculated: needs positive 12-month operating cash flow",
+                  missing: needsCashFlow,
                 },
               ),
               ...[groupMedian("hyperscaler"), groupMedian("neocloud")].flatMap((s) => s ?? []),
@@ -360,7 +369,8 @@ function FundamentalsPage() {
           {picker("row")}
           {awaitingFundamentals ? (
             <p className="chapter-notice">
-              Quarterly figures appear here once we collect XBRL data from a 10-K or 10-Q.{" "}
+              {selected.name} has not filed a 10-K or 10-Q yet. Quarterly figures appear here once
+              it does.{" "}
               <a href={`https://www.sec.gov/edgar/browse/?CIK=${selected.cik}`}>
                 Browse {selected.name}'s SEC filings
               </a>
@@ -375,33 +385,44 @@ function FundamentalsPage() {
             watchFor="free cash flow staying negative while debt and leases grow faster than cash from operations."
             stats={[
               latestStat("Capex ÷ operating cash flow", capexOcf, "12 months · calculated", {
-                missing: "Not calculated: needs positive 12-month operating cash flow",
+                missing: needsCashFlow,
               }),
               latestStat(
                 "Free cash flow",
                 one(`derived.${company}.fcf_ttm`),
                 "12 months · calculated",
+                { missing: notReported },
               ),
               latestStat(
                 "Debt + leases ÷ cash flow",
                 one(`derived.${company}.debt_to_ocf`),
                 "latest quarter · calculated",
-                { missing: "Not calculated: needs positive 12-month operating cash flow" },
+                { missing: needsCashFlow },
               ),
             ]}
           />
+          {prospectus.length > 0 ? (
+            <ChapterCharts one>
+              <ProspectusTable
+                title={`${name}: figures from the IPO prospectus`}
+                rows={prospectus}
+              />
+            </ChapterCharts>
+          ) : null}
           <ChapterCharts>
             <ChartBlock
               title="Capex vs cash from the business"
               info={EXPLAINERS.capexVsOcf}
               subtitle="Quarterly · some quarters are worked out from year-to-date totals"
               series={sec(["capex", "ocf"])}
+              emptyReason={awaitingFundamentals ? AWAITING_FILING : undefined}
             />
             <ChartBlock
               title="Debt and leases"
               info={EXPLAINERS.debtLeases}
               subtitle="What it owes at each quarter end"
               series={sec(["debt", "finance_leases", "operating_leases", "cash"])}
+              emptyReason={awaitingFundamentals ? AWAITING_FILING : undefined}
             />
           </ChapterCharts>
           <ChapterFooter>
@@ -446,13 +467,18 @@ function FundamentalsPage() {
             question="Is the order book turning into revenue?"
             watchFor="the order book growing much faster than revenue, or receivables piling up."
             stats={[
-              latestStat("Order book (RPO)", one(`sec.${company}.rpo`), "quarter end"),
+              latestStat("Order book (RPO)", one(`sec.${company}.rpo`), "quarter end", {
+                missing: notReported,
+              }),
               latestStat(
                 "Revenue ÷ order book a year earlier",
                 one(`derived.${company}.rpo_conversion`),
                 "12 months · calculated",
+                { missing: notReported },
               ),
-              latestStat("Days to collect payment", one(`derived.${company}.dso`), "calculated"),
+              latestStat("Days to collect payment", one(`derived.${company}.dso`), "calculated", {
+                missing: notReported,
+              }),
             ]}
           />
           <ChapterCharts>
@@ -461,12 +487,14 @@ function FundamentalsPage() {
               info={EXPLAINERS.backlog}
               subtitle="Order book (RPO) at quarter end, quarterly revenue and receivables"
               series={sec(["rpo", "revenue", "ar"])}
+              emptyReason={awaitingFundamentals ? AWAITING_FILING : undefined}
             />
             <ChartBlock
               title="Growth vs a year ago"
               info={EXPLAINERS.growth}
               subtitle="Order book, 12-month revenue and receivables, year on year · calculated"
               series={derived(["rpo_yoy", "revenue_ttm_yoy", "ar_yoy"])}
+              emptyReason={awaitingFundamentals ? AWAITING_FILING : undefined}
             />
           </ChapterCharts>
           <ChapterFooter>
@@ -616,7 +644,9 @@ function FundamentalsPage() {
                     : `${hyperLatest.filter((v) => v === maxLife).length} of ${hyperLatest.length}`,
                 note: "Latest disclosed server life · calculated",
               },
-              latestStat("Depreciation, latest quarter", one(`sec.${company}.da`), "SEC"),
+              latestStat("Depreciation, latest quarter", one(`sec.${company}.da`), "SEC", {
+                missing: notReported,
+              }),
             ]}
           />
           <ChapterCharts one>

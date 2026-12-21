@@ -52,7 +52,7 @@ export const COVERAGE: Record<
       "Quarterly capex, operating cash flow, depreciation, interest, debt and leases from SEC filings. Tracked groups are hyperscalers (MSFT, GOOGL, AMZN, META, ORCL), neoclouds (CRWV, CORZ, IREN, APLD), suppliers (NVDA, AMD, AVGO, SMCI, DELL), datacenter REITs (DLR, EQIX) and AI labs (ANT). Purchase obligations are included where companies tag them, which is rare. Compare companies within their group. 12-month ratios are calculated on the fly.",
     gaps: [
       "Nebius files only annual 20-F reports with no quarterly data, so it's left out.",
-      "Anthropic's IPO prospectus is tracked in the filing feed. Automated financial figures require XBRL data from a 10-K or 10-Q.",
+      "Anthropic has not filed a 10-K or 10-Q yet, so it has no automated figures. Until it does, a few headline figures are entered by hand from its IPO prospectus.",
       "Some data labels change over time, and history under an old label isn't joined up. Examples: CRWV debt after Mar 2026, MSFT and ORCL cash interest paid.",
       "Off-balance-sheet commitments and debt due dates appear only in filing text, so they aren't captured.",
     ],

@@ -1419,6 +1419,34 @@ code {
   margin-top: 28px;
 }
 
+.chapter-charts + .chapter-charts {
+  margin-top: 40px;
+}
+
+/* The popover sits in a figure cell, whose mono, bold type is for the figure. */
+.prospectus-table .infotip {
+  font-family: var(--sans);
+  font-weight: 400;
+}
+
+/* On phones the quote link drops below its figure, so three columns fit. */
+@media (max-width: 640px) {
+  .prospectus-table th.num {
+    white-space: normal;
+  }
+
+  .prospectus-table .infotip {
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+  }
+
+  .prospectus-table .kind {
+    display: block;
+    margin-left: 0;
+  }
+}
+
 .chart-stale {
   color: var(--reading);
   font: var(--fs-12) / var(--lh-12) var(--sans);

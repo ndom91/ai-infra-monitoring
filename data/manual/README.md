@@ -122,6 +122,15 @@ Contract values (`*_contract_value`, USD bn) are headline maximum/total
 contract values at announcement. They can include options, are not RPO and are
 not guaranteed cash flow.
 
+### `prospectus.yaml` (indicators `capex_cashflow`, `contract_conversion`)
+
+424B4 prospectuses on sec.gov, for companies that have not filed a 10-K or 10-Q
+yet (Anthropic). Ids are `prospectus.TICKER.metric_fy` and `..._9m`, after the
+prospectus's own columns; metrics are listed in `src/domain/prospectus.ts`.
+Fundamentals shows them as a table until the `sec` collector has the company's
+figures, then stops. Quotes from statement tables keep the whole row, and the
+note names its columns.
+
 ### `gpu_resale.yaml` (indicator `gpu_resale`)
 
 American Compute GPU Resale Index
