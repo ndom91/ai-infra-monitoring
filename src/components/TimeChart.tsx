@@ -46,6 +46,8 @@ type Props = {
   bareTicks?: boolean;
   // The chart's accessible name; a canvas has no text of its own.
   ariaLabel: string;
+  // Set on both plots of a stacked pair, so they line up date for date.
+  pair?: { from: number; to: number; showDates: boolean };
 };
 
 export { GRID, TICK };
@@ -53,6 +55,18 @@ export { GRID, TICK };
 const DEFAULT_HEIGHT = 220;
 
 const GAP_DASH = [3, 4];
+
+// Wide enough for "$15.00/hr", the longest tick in a pair.
+const PAIR_AXIS_WIDTH = 64;
+// Lets the first and last dots of a pair, which sit on the edge, draw whole.
+const PAIR_CLIP = 8;
+
+// Phones shorten charts. A taller chart keeps most of its extra height, and
+// the small plots of a pair keep all of theirs.
+function phoneHeight(height: number, paired: boolean): number | undefined {
+  if (paired) return height;
+  return height > DEFAULT_HEIGHT ? height - 40 : undefined;
+}
 
 export function TimeChart({
   lines,
@@ -63,6 +77,7 @@ export function TimeChart({
   minUnit = "day",
   bareTicks,
   ariaLabel,
+  pair,
 }: Props) {
   const chartRef = useRef<Chart<"line"> | null>(null);
   const datasets = lines.map((line, i) => {
@@ -95,6 +110,7 @@ export function TimeChart({
       pointHoverRadius: 4,
       stepped: stepped ? ("before" as const) : false,
       tension: 0,
+      clip: pair ? PAIR_CLIP : undefined,
       // A null point marks periods with no report. The line crosses them
       // dashed, so the gap is visible and nothing is drawn as if reported.
       spanGaps: true,
@@ -106,6 +122,8 @@ export function TimeChart({
     };
   });
 
+  const phone = phoneHeight(height, pair !== undefined);
+  const x = timeAxis(minUnit);
   const legend = datasets.map((d) => ({ label: d.label, color: d.borderColor, dash: d.dash }));
 
   return (
@@ -115,8 +133,7 @@ export function TimeChart({
         style={
           {
             "--chart-h": `${height}px`,
-            // Phones shorten charts; a taller chart keeps most of its extra height.
-            ...(height > DEFAULT_HEIGHT && { "--chart-h-phone": `${height - 40}px` }),
+            ...(phone !== undefined && { "--chart-h-phone": `${phone}px` }),
           } as CSSProperties
         }
       >
@@ -130,7 +147,7 @@ export function TimeChart({
             responsive: true,
             maintainAspectRatio: false,
             animation: false,
-            layout: { padding: (ctx) => ({ right: endLabelWidth(ctx.chart) }) },
+            layout: { padding: (ctx) => ({ right: pair ? 4 : endLabelWidth(ctx.chart) }) },
             interaction: { mode: "nearest", axis: "x", intersect: false },
             plugins: {
               // Drawn as HTML below the chart; see ChartLegend.
@@ -158,11 +175,21 @@ export function TimeChart({
               },
             },
             scales: {
-              x: timeAxis(minUnit),
+              x: pair
+                ? {
+                    ...x,
+                    min: pair.from,
+                    max: pair.to,
+                    ticks: { ...x.ticks, display: pair.showDates },
+                  }
+                : x,
               y: {
+                afterFit: (axis) => {
+                  if (pair) axis.width = PAIR_AXIS_WIDTH;
+                },
                 ticks: {
                   color: TICK,
-                  maxTicksLimit: 5,
+                  maxTicksLimit: pair ? 4 : 5,
                   callback: (v) => (rebase || bareTicks ? String(v) : formatTick(Number(v), unit)),
                 },
                 grid: { color: GRID },

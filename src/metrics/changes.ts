@@ -56,18 +56,21 @@ export function changeFromPrior(points: Point[]): Change | null {
   };
 }
 
-// Samples a (usually daily) series at the dates of a lower-frequency series,
-// taking the last value on or before each date. Dates with no value within
-// `toleranceDays` are skipped rather than filled.
-export function resampleAt(points: Point[], dates: string[], toleranceDays = 10): Point[] {
-  const out: Point[] = [];
-  for (const date of dates) {
-    const p = valueAtOrBefore(points, date);
-    if (!p) continue;
-    if ((Date.parse(date) - Date.parse(p.periodEnd)) / DAY_MS > toleranceDays) continue;
-    out.push({ periodEnd: date, value: p.value });
-  }
-  return out;
+// Average of step series, whose values hold until their next change, from the
+// first date at least `min` of them are known up to `until`. It moves only on
+// dates a series changed: one that merely becomes known is no change.
+export function averageSteps(steps: Point[][], until: string, min = 3): Point[] {
+  const start = steps
+    .flatMap((s) => s[0]?.periodEnd ?? [])
+    .sort()
+    .at(min - 1);
+  if (start === undefined || start > until) return [];
+  const changes = steps.flatMap((s) => s.slice(1).map((p) => p.periodEnd));
+  const dates = new Set([start, ...changes.filter((d) => d > start && d < until), until]);
+  return [...dates].sort().map((date) => {
+    const values = steps.flatMap((s) => valueAtOrBefore(s, date)?.value ?? []);
+    return { periodEnd: date, value: values.reduce((a, b) => a + b, 0) / values.length };
+  });
 }
 
 // Fiscal quarters differ (Oracle ends Aug/Nov/Feb/May), so each quarter end

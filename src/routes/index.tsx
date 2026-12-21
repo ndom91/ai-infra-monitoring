@@ -64,17 +64,16 @@ const CHAPTERS = {
 };
 const TOTAL = 5;
 
-// Which side of a pair is out of date, and where its lines stop.
+// Which lines of a pair are out of date, and where each one stops.
 function PairStaleNotice({ lines }: { lines: Divergence["lines"] }) {
   const old = lines.filter((l) => freshnessSuffix(l.freshness));
-  const end = lines
-    .map((l) => l.points.at(-1)?.periodEnd ?? "")
-    .sort()
-    .at(-1);
-  if (!end) return null;
+  const ends = old.flatMap((l) => {
+    const last = l.points.at(-1);
+    return last ? [`${l.label}, last figure ${formatDate(last.periodEnd)}`] : [];
+  });
   return (
     <StaleNotice state={worstFreshness(old.flatMap((l) => l.freshness ?? []))}>
-      These lines end on {formatDate(end)}. Not up to date: {old.map((l) => l.label).join("; ")}.
+      {ends.join("; ")}.
     </StaleNotice>
   );
 }

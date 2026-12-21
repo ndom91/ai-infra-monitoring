@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  averageSteps,
   changeFromPrior,
   changeOver,
-  resampleAt,
   snapToCalendarQuarter,
   valueAtOrBefore,
 } from "./changes";
@@ -41,16 +41,26 @@ describe("changes", () => {
   });
 });
 
-describe("resampleAt", () => {
-  it("takes the last value on or before each date and skips gaps", () => {
-    const pts = [
-      { periodEnd: "2026-03-30", value: 1 },
-      { periodEnd: "2026-03-31", value: 2 },
-      { periodEnd: "2026-05-01", value: 3 },
+describe("averageSteps", () => {
+  const at = (periodEnd: string, value: number) => ({ periodEnd, value });
+
+  it("moves only on dates a series changed, and holds to the end date", () => {
+    const steps = [
+      [at("2020-01-01", 3), at("2022-01-01", 6)],
+      [at("2021-01-01", 3)],
+      // Becomes known later at a different level; that alone is no change.
+      [at("2021-06-01", 4), at("2023-01-01", 5)],
     ];
-    expect(resampleAt(pts, ["2026-03-31", "2026-06-30", "2025-12-31"])).toEqual([
-      { periodEnd: "2026-03-31", value: 2 },
+    expect(averageSteps(steps, "2024-06-30", 2)).toEqual([
+      at("2021-01-01", 3),
+      at("2022-01-01", 13 / 3),
+      at("2023-01-01", 14 / 3),
+      at("2024-06-30", 14 / 3),
     ]);
+  });
+
+  it("returns nothing until enough series are known", () => {
+    expect(averageSteps([[at("2020-01-01", 3)]], "2024-06-30", 2)).toEqual([]);
   });
 });
 

@@ -12,7 +12,8 @@ import {
   resaleStory,
 } from "~/domain/narrative";
 import { rangeStart } from "~/domain/ranges";
-import { type Point, resampleAt, snapToCalendarQuarter } from "~/metrics/changes";
+import type { Cadence } from "~/domain/types";
+import { averageSteps, type Point, snapToCalendarQuarter } from "~/metrics/changes";
 import { ttm } from "~/metrics/fundamentals";
 import { getDb } from "~/storage/db";
 import { recentAlerts } from "~/storage/queries";
@@ -22,10 +23,17 @@ import { loadSection } from "./data";
 import { RISK_READ_ALERT_LIMIT, riskReadFromAlerts, stepReads } from "./overview-signals";
 import type { ObsPoint, SeriesView } from "./views";
 
+// `kind` is left out for reported values to keep the payload small.
+type ChartPoint = Point & { kind?: string };
+
 export type DivergenceLine = {
   label: string;
   unit: string;
-  points: Point[];
+  points: ChartPoint[];
+  // Expected spacing, so the chart can show a missing period.
+  cadence?: Cadence;
+  // Holds each value until the next one: list prices, accounting assumptions.
+  stepped?: boolean;
   // Worst state of the series behind the line.
   freshness?: Freshness;
 };
@@ -61,21 +69,8 @@ function sumAligned(seriesList: Point[][]): Point[] {
   }));
 }
 
-// Average of step series (values hold until the next change) at each date,
-// only where at least `min` series have a value.
-function averageSteps(steps: Point[][], dates: string[], min = 3): Point[] {
-  return dates.flatMap((d) => {
-    const vals = steps.flatMap((s) => {
-      const p = resampleAt(s, [d], Number.POSITIVE_INFINITY)[0];
-      return p ? [p.value] : [];
-    });
-    if (vals.length < min) return [];
-    return [{ periodEnd: d, value: vals.reduce((a, b) => a + b, 0) / vals.length }];
-  });
-}
-
-// Trims every line to dates on/after the latest first date, so indexing to
-// 100 starts from a common point.
+// Trims every line to dates on/after the latest first date, so both plots of
+// a pair start together.
 function commonStart(lines: DivergenceLine[]): DivergenceLine[] {
   const start =
     lines
@@ -95,8 +90,13 @@ function divergence(
   return { ...base, lines: commonStart(usable) };
 }
 
-const pts = (obs: ObsPoint[] | undefined): Point[] =>
-  (obs ?? []).map((p) => ({ periodEnd: p.periodEnd, value: p.value }));
+const pts = (obs: ObsPoint[] | undefined): ChartPoint[] =>
+  (obs ?? []).map(({ periodEnd, value, kind }) =>
+    kind === "reported" ? { periodEnd, value } : { periodEnd, value, kind },
+  );
+
+const calculated = (points: Point[]): ChartPoint[] =>
+  points.map((p) => ({ ...p, kind: "calculated" }));
 
 // Exactly the series this page reads, so an uncached render touches a few
 // thousand rows instead of every series of every indicator.
@@ -155,7 +155,7 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
   const firstOf = (pred: (s: SeriesView) => boolean) => rest.series.find(pred);
   // AWS is the only rental series with real monthly history (24 months).
   const rental = firstOf((s) => s.id === "aws.h100.us-east-1.ondemand");
-  const resale = firstOf((s) => s.indicator === "gpu_resale");
+  const resale = firstOf((s) => s.id === "gpu_resale.amcompute.basket_index");
   const construction = firstOf(
     (s) => s.indicator === "construction" && s.unit === "MW" && s.points.length > 1,
   );
@@ -167,7 +167,10 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
       s.points.length > 1,
   );
   const crwvRpo = get("sec.CRWV.rpo");
-  const hyOas = get("fred.BAMLH0A0HYM2");
+  // The story charts below reuse these arrays, so each point is sent once.
+  const hy = get("fred.BAMLH0A0HYM2");
+  const awsH100 = get("aws.h100.us-east-1.ondemand");
+  const resaleIdx = get("gpu_resale.amcompute.basket_index");
   // Other neoclouds have too few debt points to sum without gaps.
   const crwvDebt = get("sec.CRWV.debt");
   const lifeSteps = rest.series.filter((s) =>
@@ -180,13 +183,14 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
         id: "rental_vs_capex",
         title: "GPU rental prices vs hyperscaler capex",
         pattern: "Rental prices falling while capex keeps rising.",
-        note: "AWS H100 list price, taken at each quarter end. Company fiscal quarters are matched to the nearest calendar quarter.",
+        note: "Each AWS price change is on the date we have for it. Company fiscal quarters are matched to the nearest calendar quarter.",
       },
       [
         {
           label: "Hyperscaler capex, last 12 months (total)",
           unit: "USD",
-          points: hyperCapexTtm,
+          points: calculated(hyperCapexTtm),
+          cadence: "quarterly",
           freshness: freshOf(...capexIds),
         },
         ...(rental
@@ -195,10 +199,8 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
                 label: rental.label,
                 unit: rental.unit,
                 freshness: rental.freshness,
-                points: resampleAt(
-                  pts(raw.get(rental.id)),
-                  hyperCapexTtm.map((p) => p.periodEnd),
-                ),
+                points: awsH100,
+                stepped: true,
               },
             ]
           : []),
@@ -210,23 +212,22 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
         id: "spreads_vs_backlog",
         title: "Borrowing costs vs CoreWeave's order book",
         pattern: "Borrowing costs rising while the order book keeps growing.",
-        note: "Junk-bond borrowing cost, taken at each CoreWeave quarter end.",
+        note: "Order book at each CoreWeave quarter end; borrowing cost on every weekday.",
       },
       [
         {
           label: "CoreWeave order book (RPO)",
           unit: "USD",
           points: crwvRpo,
+          cadence: "quarterly",
           freshness: freshOf("sec.CRWV.rpo"),
         },
         {
           label: "Junk-bond borrowing cost",
           unit: "%",
           freshness: freshOf("fred.BAMLH0A0HYM2"),
-          points: resampleAt(
-            hyOas,
-            crwvRpo.map((p) => p.periodEnd),
-          ),
+          points: hy,
+          cadence: "weekdays",
         },
       ],
       "Needs CoreWeave's order book and junk-bond borrowing costs for the same quarters.",
@@ -236,13 +237,14 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
         id: "collateral_vs_debt",
         title: "Used-GPU prices vs CoreWeave's debt",
         pattern: "Used-GPU prices falling while CoreWeave's debt stays high.",
-        note: "Resale index, taken at each CoreWeave quarter end.",
+        note: "Debt at each CoreWeave quarter end; resale index monthly.",
       },
       [
         {
           label: "CoreWeave long-term debt",
           unit: "USD",
           points: crwvDebt,
+          cadence: "quarterly",
           freshness: freshOf("sec.CRWV.debt"),
         },
         ...(resale
@@ -251,10 +253,8 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
                 label: resale.label,
                 unit: resale.unit,
                 freshness: resale.freshness,
-                points: resampleAt(
-                  pts(raw.get(resale.id)),
-                  crwvDebt.map((p) => p.periodEnd),
-                ),
+                points: resaleIdx,
+                cadence: "monthly" as const,
               },
             ]
           : []),
@@ -275,6 +275,7 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
                 label: construction.label,
                 unit: "MW",
                 points: pts(raw.get(construction.id)),
+                cadence: "semiannual" as const,
                 freshness: construction.freshness,
               },
             ]
@@ -285,6 +286,7 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
                 label: preleased.label,
                 unit: "%",
                 points: pts(raw.get(preleased.id)),
+                cadence: "semiannual" as const,
                 freshness: preleased.freshness,
               },
             ]
@@ -298,22 +300,26 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
         title: "Assumed server lifespan vs spare cash",
         pattern:
           "Servers assumed to last longer (which flatters profits) while spare cash shrinks.",
-        note: "Average assumed server life across hyperscalers that disclosed a change. Held flat between disclosures.",
+        note: "Average assumed server life across hyperscalers that disclosed a change, stepping on the date each change took effect.",
       },
       [
         {
           label: "Hyperscaler free cash flow, last 12 months (total)",
           unit: "USD",
-          points: hyperFcfTtm,
+          points: calculated(hyperFcfTtm),
+          cadence: "quarterly",
           freshness: freshOf(...fcfIds),
         },
         {
           label: "Average assumed server life",
           unit: "years",
-          points: averageSteps(
-            lifeSteps.map((s) => pts(raw.get(s.id))),
-            hyperFcfTtm.map((p) => p.periodEnd),
+          points: calculated(
+            averageSteps(
+              lifeSteps.map((s) => pts(raw.get(s.id))),
+              hyperFcfTtm.at(-1)?.periodEnd ?? "",
+            ),
           ),
+          stepped: true,
         },
       ],
       "Needs server-life disclosures from at least 3 hyperscalers.",
@@ -321,13 +327,10 @@ export const getOverviewData = createServerFn({ method: "GET" }).handler(async (
   ];
 
   // --- Story ---
-  const hy = get("fred.BAMLH0A0HYM2");
   const ccc = get("fred.BAMLH0A3HYC");
   const crwvCapexTtm = ttm(get("sec.CRWV.capex"));
   const crwvOcfTtm = ttm(get("sec.CRWV.ocf"));
-  const awsH100 = get("aws.h100.us-east-1.ondemand");
   const azureH100 = get("azure.h100.eastus2.ondemand");
-  const resaleIdx = get("gpu_resale.amcompute.basket_index");
   const vacancy = get("cbre.na_primary.vacancy");
   const constructionMw = get("cbre.na_primary.under_construction_mw");
   const preleasedPct = get("cbre.na_primary.preleased_pct");

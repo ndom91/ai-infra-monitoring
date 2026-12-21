@@ -3385,7 +3385,8 @@ a.status-pill:hover .status-pill-detail {
     order: 2;
   }
 
-  .home-chapters .chart {
+  /* Direct children only: the small plots of a pair keep their own height. */
+  .home-chapters .story-chart-body > .chart {
     height: 200px;
   }
 
