@@ -126,7 +126,7 @@ not guaranteed cash flow.
 
 424B4 prospectuses on sec.gov, for companies that have not filed a 10-K or 10-Q
 yet (Anthropic). Ids are `prospectus.TICKER.metric_fy` and `..._9m`, after the
-prospectus's own columns; metrics are listed in `src/domain/prospectus.ts`.
+prospectus's own columns; metrics are listed in `src/domain/financials.ts`.
 Fundamentals shows them as a table until the `sec` collector has the company's
 figures, then stops. Quotes from statement tables keep the whole row, and the
 note names its columns.

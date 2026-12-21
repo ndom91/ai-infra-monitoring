@@ -1,6 +1,8 @@
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import * as v from "valibot";
 import { SEC_DEBT_COMPANIES } from "~/domain/companies";
+import { FINANCIALS_LOOKBACK_DAYS, type Financials, secFinancials } from "~/domain/financials";
+import type { Freshness } from "~/domain/freshness";
 import { RANGE_KEYS, type RangeKey, rangeStart } from "~/domain/ranges";
 import { INDICATOR_IDS } from "~/domain/types";
 import { getDb } from "~/storage/db";
@@ -34,6 +36,8 @@ export const SectionInput = v.object({
   range: v.picklist(RANGE_KEYS),
   // Load the full history (for TTM/YoY-derived metrics on quarterly data).
   fullHistory: v.optional(v.boolean(), false),
+  // Load at least this much history, whatever the range.
+  minHistoryDays: v.optional(v.number()),
   // Only these series, instead of every series of the indicators.
   seriesIds: v.optional(v.array(v.string())),
   // Narrow the indicators' series by collector or entity (company ticker).
@@ -59,9 +63,8 @@ export const loadSection = createServerOnlyFn(async function loadSection(
 }> {
   const db = getDb();
   const visibleFrom = rangeStart(input.range, now);
-  const lookback = new Date(now.getTime() - CHANGE_LOOKBACK_DAYS * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
+  const historyDays = Math.max(CHANGE_LOOKBACK_DAYS, input.minHistoryDays ?? 0);
+  const lookback = new Date(now.getTime() - historyDays * 86_400_000).toISOString().slice(0, 10);
   const loadFrom =
     input.fullHistory || !visibleFrom ? undefined : visibleFrom < lookback ? visibleFrom : lookback;
 
@@ -168,23 +171,50 @@ export const getFundamentalsData = createServerFn({ method: "GET" })
     return loadFundamentals(data.range, new Date());
   });
 
-// One company's raw SEC series and insider sales: the charts that change with
-// the company picker. Kept apart so the page-wide payload stays small.
+// One company's raw SEC series, insider sales and summary table: the parts that
+// change with the company picker. Kept apart so the page-wide payload stays small.
 export const loadCompanySeries = createServerOnlyFn(async function loadCompanySeries(
   input: { range: RangeKey; company: string },
   now: Date,
 ) {
-  const { series } = await loadSection(
+  const { series, raw } = await loadSection(
     {
       indicators: [...FUNDAMENTALS_INDICATORS],
       range: input.range,
       collectors: ["sec", "sec_insider"],
       entity: input.company,
+      minHistoryDays: FINANCIALS_LOOKBACK_DAYS,
     },
     now,
   );
-  return series;
+  return { series, ...companyFinancials(series, raw, input.company, now) };
 });
+
+// The summary always reads the same window, so it does not change with the
+// page's range.
+function companyFinancials(
+  series: SeriesView[],
+  raw: Map<string, ObsPoint[]>,
+  ticker: string,
+  now: Date,
+): { financials: Financials | null; financialsFreshness?: Freshness } {
+  const from = new Date(now.getTime() - FINANCIALS_LOOKBACK_DAYS * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const byId = new Map(series.map((s) => [s.id, s]));
+  const view = (concept: string) => byId.get(`sec.${ticker}.${concept}`);
+  const latest = view("ocf")?.latest ?? view("revenue")?.latest;
+  const financials = secFinancials(
+    (concept) =>
+      view(concept) &&
+      (raw.get(`sec.${ticker}.${concept}`) ?? []).filter((p) => p.periodEnd >= from),
+    {
+      label: "SEC filings, latest quarter",
+      url: latest?.sourceUrl ?? view("ocf")?.sourceUrl ?? "https://www.sec.gov/edgar/search/",
+    },
+  );
+  return { financials, financialsFreshness: view("ocf")?.freshness };
+}
 
 export const getCompanySeries = createServerFn({ method: "GET" })
   .validator(v.object({ range: RangeKeyInput, company: v.picklist(TICKERS) }))

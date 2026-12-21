@@ -16,14 +16,15 @@ import {
 import { ChartBlock } from "~/components/ChartBlock";
 import { EntityBand, EntityPicker } from "~/components/EntityPicker";
 import { FilingEvents } from "~/components/FilingEvents";
+import { FinancialsTable } from "~/components/FinancialsTable";
 import { IndicatorNotes } from "~/components/IndicatorNotes";
 import { PageIntro } from "~/components/PageIntro";
-import { ProspectusTable } from "~/components/ProspectusTable";
 import { freshnessNote, type Stat } from "~/components/StatList";
 import { TermsTable } from "~/components/TermsTable";
 import { cashSignal } from "~/domain/chapterSignals";
 import { GROUP_BLURBS, SEC_COMPANIES, SEC_DEBT_COMPANIES } from "~/domain/companies";
 import { EXPLAINERS } from "~/domain/explainers";
+import { prospectusFinancials } from "~/domain/financials";
 import {
   groupMedianAtLatestQuarter,
   insiderWindow,
@@ -31,7 +32,6 @@ import {
 } from "~/domain/headlines";
 import { indicatorById } from "~/domain/indicators";
 import { PAGE_PARAMS } from "~/domain/page-params";
-import { prospectusRows } from "~/domain/prospectus";
 import { parseRange, type RangeKey } from "~/domain/ranges";
 import { formatMonthYear, formatPeriod, formatValue } from "~/lib/format";
 import { pageHead } from "~/lib/seo";
@@ -76,11 +76,11 @@ export const Route = createFileRoute("/fundamentals")({
   // Peer charts (shared) and the picked company's raw series load separately,
   // so the shared payload does not carry every company's raw filings.
   loader: async ({ deps }) => {
-    const [shared, companySeries] = await Promise.all([
+    const [shared, own] = await Promise.all([
       getFundamentalsData({ data: { range: deps.range } }),
       getCompanySeries({ data: deps }),
     ]);
-    return { ...shared, series: [...shared.series, ...companySeries] };
+    return { ...shared, ...own, series: [...shared.series, ...own.series] };
   },
   component: FundamentalsPage,
 });
@@ -132,7 +132,7 @@ const pct0 = (v: number) => `${Math.round(v)}%`;
 const years = (v: number) => `${+v.toFixed(1)} yrs`;
 
 function FundamentalsPage() {
-  const { series, filingEvents, now } = Route.useLoaderData();
+  const { series, filingEvents, now, financials, financialsFreshness } = Route.useLoaderData();
   const { range, company } = Route.useSearch();
   const selected = SEC_COMPANIES.find((c) => c.ticker === company);
   const name = selected?.name ?? company;
@@ -143,7 +143,7 @@ function FundamentalsPage() {
   const needsCashFlow = awaitingFundamentals
     ? AWAITING_FILING
     : "Not calculated: needs positive 12-month operating cash flow";
-  const prospectus = awaitingFundamentals ? prospectusRows(series, company) : [];
+  const summary = awaitingFundamentals ? prospectusFinancials(series, company) : financials;
   const byId = new Map(series.map((s) => [s.id, s]));
   const pick = (ids: string[]) => ids.flatMap((id) => byId.get(id) ?? []);
   const sec = (concepts: string[]) => pick(concepts.map((c) => `sec.${company}.${c}`));
@@ -401,11 +401,16 @@ function FundamentalsPage() {
               ),
             ]}
           />
-          {prospectus.length > 0 ? (
+          {summary ? (
             <ChapterCharts one>
-              <ProspectusTable
-                title={`${name}: figures from the IPO prospectus`}
-                rows={prospectus}
+              <FinancialsTable
+                title={
+                  awaitingFundamentals
+                    ? `${name}: figures from the IPO prospectus`
+                    : `${name}: the figures at a glance`
+                }
+                data={summary}
+                freshness={awaitingFundamentals ? undefined : financialsFreshness}
               />
             </ChapterCharts>
           ) : null}

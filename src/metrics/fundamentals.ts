@@ -19,6 +19,12 @@ const MAX_YEAR_GAP_DAYS = 380;
 
 const isQuarterGap = (days: number) => days >= MIN_QUARTER_GAP_DAYS && days <= MAX_QUARTER_GAP_DAYS;
 
+// Whether `from` is the same quarter as `to`, one year earlier.
+export function isYearGap(from: string, to: string): boolean {
+  const days = daysBetween(Date.parse(from), Date.parse(to));
+  return days >= MIN_YEAR_GAP_DAYS && days <= MAX_YEAR_GAP_DAYS;
+}
+
 // Ascending by period end, equal ends in input order. Dates are ISO strings,
 // so plain comparison sorts them; input that is already in order (the usual
 // case) is returned as is. Callers never modify the result.

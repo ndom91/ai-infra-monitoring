@@ -1424,24 +1424,28 @@ code {
 }
 
 /* The popover sits in a figure cell, whose mono, bold type is for the figure. */
-.prospectus-table .infotip {
+.financials-table .infotip {
   font-family: var(--sans);
   font-weight: 400;
 }
 
-/* On phones the quote link drops below its figure, so three columns fit. */
+/* On phones the popover link drops below its label or figure, so the columns fit. */
 @media (max-width: 640px) {
-  .prospectus-table th.num {
+  .financials-table th.num {
     white-space: normal;
   }
 
-  .prospectus-table .infotip {
+  .financials-table .infotip {
     display: block;
     width: fit-content;
+    margin-left: 0;
+  }
+
+  .financials-table .num .infotip {
     margin-left: auto;
   }
 
-  .prospectus-table .kind {
+  .financials-table .kind {
     display: block;
     margin-left: 0;
   }
