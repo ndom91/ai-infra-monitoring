@@ -21,7 +21,6 @@ export const COVERAGE: Record<
     gaps: [
       "Salad is a single managed community-cloud price schedule, not a host-by-host marketplace. Vast.ai (Sep 2026) and Shadeform (Aug 2026) terms forbid building price indexes or databases without written permission. Both offer written-permission exceptions, which would unlock real prices and inventory. RunPod (checked Nov 2026) forbids data mining and automated data gathering.",
       "Prices do not show how much capacity is in use. Salad priority tiers differ in preemption risk.",
-      "Microsoft's API terms forbid sharing the data, so keep this dashboard private.",
       "Google Cloud's pricing API needs an API key and isn't used.",
     ],
   },
