@@ -1,3 +1,9 @@
 allowBuilds:
   esbuild: true
   workerd: true
+# Its types import React's but it never declares them. pnpm's global virtual
+# store is strict about that, so typecheck failed there while CI passed.
+packageExtensions:
+  react-chartjs-2:
+    peerDependencies:
+      "@types/react": "*"
