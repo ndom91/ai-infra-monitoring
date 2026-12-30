@@ -12,8 +12,8 @@ export const SIGNAL_LABELS: Record<Signal, string> = {
   context: "Context",
 };
 
-// Credit chapter 01 follows the homepage "Current read" (alert history), so
-// the two can never disagree.
+// Credit chapter 01 follows the homepage's borrow step (borrowing alerts
+// only), so the two can never disagree.
 export function creditMarketSignal(riskLabel: "Elevated" | "Watch" | "No recent warnings"): Signal {
   if (riskLabel === "Elevated") return "worsening";
   if (riskLabel === "Watch") return "mixed";

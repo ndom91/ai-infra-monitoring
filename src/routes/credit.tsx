@@ -38,7 +38,7 @@ import { parseRange, type RangeKey } from "~/domain/ranges";
 import { formatDate, formatDayRange, formatValue, seriesStyle } from "~/lib/format";
 import { pageHead } from "~/lib/seo";
 import { getCreditDebt, getRiskRead, getSectionData, type SeriesView } from "~/server/data";
-import { stepAlertDetail } from "~/server/overview-signals";
+import { stepAlertDetail, stepReads, stepWarnings } from "~/server/overview-signals";
 
 const BORROWERS = SEC_DEBT_COMPANIES.map((c) => c.ticker);
 const ISSUED_SINCE = "2025-01-01";
@@ -119,7 +119,7 @@ function CreditPage() {
   const summary = issuedSummary(issued);
   const borrower = SEC_DEBT_COMPANIES.find((c) => c.ticker === company);
 
-  const marketSignal = creditMarketSignal(riskRead.label);
+  const marketSignal = creditMarketSignal(stepReads(riskRead.signals).borrow);
   const market: ChapterDef = {
     slug: "market",
     label: "Market stress",
@@ -146,8 +146,8 @@ function CreditPage() {
   };
   const chapters = [market, rates, issuedCh, byCompany];
 
-  // Alert history: the same signals as the homepage "Current read".
-  const fired = riskRead.signals.filter((s) => s.severity !== "info");
+  // Borrowing alerts only: the same ones as the homepage's borrow step.
+  const fired = stepWarnings(riskRead.signals, "borrow");
   const critical = fired.filter((s) => s.severity === "critical").length;
   const warning = fired.filter((s) => s.severity === "warning").length;
   const firstFired = fired.map((s) => s.firstTriggeredAt).sort()[0];

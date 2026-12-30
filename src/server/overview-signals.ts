@@ -111,12 +111,17 @@ export function stepOfAlert(alert: Pick<OverviewAlert, "ruleId" | "seriesId">): 
   return bySeries ?? STEP_BY_RULE[alert.ruleId] ?? null;
 }
 
-// The warning and critical alerts behind a step's status, for its chapter
-// pill: "3 alerts · 5–6 Nov". Counted the way the current read counts them
-// (one per rule and series), dated from the first to the latest firing.
+// The warning and critical alerts behind a step's status.
+export function stepWarnings(signals: AlertSignal[], step: Step): AlertSignal[] {
+  return signals.filter((s) => s.severity !== "info" && stepOfAlert(s) === step);
+}
+
+// Those alerts summed up for a step's chapter pill: "3 alerts · 5–6 Nov".
+// Counted the way the current read counts them (one per rule and series),
+// dated from the first to the latest firing.
 // Undefined when the step has none, so a calm chapter carries no detail.
 export function stepAlertDetail(signals: AlertSignal[], step: Step): string | undefined {
-  const mine = signals.filter((s) => s.severity !== "info" && stepOfAlert(s) === step);
+  const mine = stepWarnings(signals, step);
   if (mine.length === 0) return undefined;
   const first = mine.reduce((a, s) => (s.firstTriggeredAt < a ? s.firstTriggeredAt : a), "9999");
   const last = mine.reduce((a, s) => (s.triggeredAt > a ? s.triggeredAt : a), "");

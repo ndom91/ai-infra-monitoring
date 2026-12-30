@@ -251,7 +251,7 @@ export const getCreditDebt = createServerFn({ method: "GET" })
   });
 
 // The homepage "Current read", shared so the credit page's market-stress
-// status always agrees with it.
+// status always agrees with the homepage's borrow step.
 export const loadRiskRead = createServerOnlyFn(async function loadRiskRead() {
   return riskReadFromAlerts(withCurrentWording(await recentAlerts(getDb(), RISK_READ_ALERT_LIMIT)));
 });

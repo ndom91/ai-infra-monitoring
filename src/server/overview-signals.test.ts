@@ -5,6 +5,7 @@ import {
   stepAlertDetail,
   stepOfAlert,
   stepReads,
+  stepWarnings,
 } from "./overview-signals";
 
 const warning = {
@@ -74,6 +75,17 @@ describe("step reads", () => {
       rent: "No recent warnings",
       fill: "No recent warnings",
     });
+  });
+
+  // The credit page reads grouped signals, so a GPU price cut must not count
+  // as a credit alert or turn its market-stress chapter to "Worsening".
+  it("keeps other steps' alerts out of the borrow read", () => {
+    const { signals } = riskReadFromAlerts([
+      alert("gpu_list_price_cut", "aws.h100.us-east-1.ondemand", "critical"),
+      alert("ccc_oas_widening", "fred.BAMLH0A3HYC", "warning"),
+    ]);
+    expect(stepReads(signals).borrow).toBe("Watch");
+    expect(stepWarnings(signals, "borrow").map((s) => s.ruleId)).toEqual(["ccc_oas_widening"]);
   });
 
   it("maps every rule in the alert config to a step", async () => {

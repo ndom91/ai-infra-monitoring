@@ -18,7 +18,7 @@ const change = (delta: number, pct: number | null = null): Change => ({
 // These rules colour chapter dots, tile dots and now the figures they are
 // about, so each branch is pinned here.
 describe("chapter signals", () => {
-  it("follows the overall read for credit market stress", () => {
+  it("follows the borrow read for credit market stress", () => {
     expect(creditMarketSignal("Elevated")).toBe("worsening");
     expect(creditMarketSignal("Watch")).toBe("mixed");
     expect(creditMarketSignal("No recent warnings")).toBe("reassuring");
