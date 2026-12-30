@@ -102,7 +102,7 @@ export const INDICATORS: IndicatorDef[] = [
       "Instrument-level debt requires tagged debt notes in 10-Qs or 10-Ks from tracked neoclouds and AI labs. Private companies' loans and datacenter ABS are not covered.",
     ],
     sources: [
-      { label: "FRED", url: "https://fred.stlouisfed.org/" },
+      { label: "ICE BofA and Moody's indexes, via FRED", url: "https://fred.stlouisfed.org/" },
       { label: "SEC EDGAR (XBRL debt notes)", url: "https://www.sec.gov/edgar" },
       {
         label: "FINRA fixed income",

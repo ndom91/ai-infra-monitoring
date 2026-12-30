@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { freshnessSuffix } from "~/domain/freshness";
 import { formatDate, formatDelta, formatValue } from "~/lib/format";
 import type { SeriesView } from "~/server/data";
@@ -6,8 +7,8 @@ export type Stat = {
   label: string;
   // null when the figure cannot be computed from stored data.
   value: string | null;
-  // Period, change, and "calculated" where it applies.
-  note: string;
+  // Period, change, and "calculated" where it applies; may be a link.
+  note: ReactNode;
   // Shown instead of "Awaiting data" when the value is null for a known
   // reason, e.g. "Not tracked".
   placeholder?: string;

@@ -1415,10 +1415,6 @@ code {
   margin-bottom: 16px;
 }
 
-.chapter-source + .chapter-charts {
-  margin-top: 28px;
-}
-
 .chapter-charts + .chapter-charts {
   margin-top: 40px;
 }
@@ -1759,6 +1755,17 @@ code {
   color: var(--faint);
   font-size: var(--fs-12);
   line-height: 1.35;
+}
+
+/* A linked note stays as quiet as the notes beside it. */
+.stat-note a {
+  color: inherit;
+  text-decoration-color: var(--line);
+}
+
+.stat-note a:hover {
+  color: var(--text);
+  text-decoration-color: var(--muted);
 }
 
 /* ---- Layout A: chapters with a side rail ---- */
@@ -2155,17 +2162,6 @@ a.status-pill:hover .status-pill-detail {
 .chapter-charts + .block,
 .chapter-more-body > .block {
   margin-top: 36px;
-}
-
-.chapter-signal {
-  max-width: 720px;
-  margin: 14px 0 0;
-  color: var(--reading);
-  font-size: var(--fs-14);
-}
-
-.chapter-signal b {
-  color: var(--text);
 }
 
 .chapter-source {
@@ -3736,6 +3732,7 @@ a.status-pill:hover .status-pill-detail {
   .stats td a,
   .ladder-offer a,
   .single-point a,
+  .stat-note a,
   .readme-body li a {
     display: inline-block;
     margin-block: -4px;

@@ -21,7 +21,7 @@ import { PageIntro } from "~/components/PageIntro";
 import { ScatterChart, type ScatterSeries } from "~/components/ScatterChart";
 import { latestChangeStat, type Stat } from "~/components/StatList";
 import { TermsTable } from "~/components/TermsTable";
-import { creditMarketSignal, SIGNAL_LABELS } from "~/domain/chapterSignals";
+import { creditMarketSignal } from "~/domain/chapterSignals";
 import { GROUP_BLURBS, SEC_DEBT_COMPANIES } from "~/domain/companies";
 import { EXPLAINERS } from "~/domain/explainers";
 import {
@@ -35,7 +35,7 @@ import {
 import { indicatorById } from "~/domain/indicators";
 import { PAGE_PARAMS } from "~/domain/page-params";
 import { parseRange, type RangeKey } from "~/domain/ranges";
-import { formatDate, formatValue, seriesStyle } from "~/lib/format";
+import { formatDate, formatDayRange, formatValue, seriesStyle } from "~/lib/format";
 import { pageHead } from "~/lib/seo";
 import { getCreditDebt, getRiskRead, getSectionData, type SeriesView } from "~/server/data";
 import { stepAlertDetail } from "~/server/overview-signals";
@@ -205,10 +205,14 @@ function CreditPage() {
               {
                 label: "Credit alerts fired",
                 value: String(fired.length),
-                note:
-                  firstFired && lastFired
-                    ? `${critical} critical · ${warning} warning · ${formatDate(firstFired)} – ${formatDate(lastFired)}`
-                    : "No warning or critical alert in the latest history",
+                // The status pill links here only while alerts are active.
+                note: (
+                  <Link to="/alerts">
+                    {firstFired && lastFired
+                      ? `${critical} critical · ${warning} warning · ${formatDayRange(firstFired, lastFired)}`
+                      : "No warning or critical alert in the latest history"}
+                  </Link>
+                ),
               },
             ]}
           />
@@ -226,15 +230,6 @@ function CreditPage() {
               footer={<IndicatorNotes def={indicatorById("credit")} placement="card" />}
             />
           </ChapterCharts>
-          <p className="chapter-signal">
-            <b>{SIGNAL_LABELS[marketSignal]}:</b> {riskRead.detail}
-          </p>
-          <p className="chapter-source">
-            Source: ICE BofA US High Yield indexes, via FRED. Updated daily.
-          </p>
-          <Link to="/alerts" className="more">
-            See the alert history and the thresholds behind these signals →
-          </Link>
         </Chapter>
 
         <Chapter chapter={rates}>

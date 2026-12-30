@@ -226,10 +226,6 @@ function MarketPage() {
             cohorts={datacenter}
             subtitle="Machine list price divided by the GPUs in it · calculated"
           />
-          <p className="chapter-source">
-            Source: AWS Price List and Azure Retail Prices, plus smaller providers' published rates.
-            List prices exclude negotiated discounts.
-          </p>
           {priceIndexes.length > 0 ? (
             <ChapterCharts one>
               <ChartBlock
@@ -280,10 +276,7 @@ function MarketPage() {
             cohorts={consumer}
             subtitle="Published hourly price · priority tiers remain separate"
           />
-          <p className="chapter-source">
-            Source: published hourly prices from each provider. Priority tiers stay separate and are
-            never averaged.
-          </p>
+          <IndicatorNotes def={indicatorById("gpu_rental")} placement="group" />
           <SeriesTables series={consumerSeries} />
         </Chapter>
 
