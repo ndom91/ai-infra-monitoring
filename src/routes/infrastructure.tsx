@@ -386,7 +386,7 @@ function InfrastructurePage() {
           <ReadingBody topic={topic} />
         </aside>
         <div className="topic-notes">
-          <IndicatorNotes def={indicatorById(TOPIC_INDICATOR[topic])} />
+          <IndicatorNotes def={indicatorById(TOPIC_INDICATOR[topic])} placement="group" />
         </div>
       </section>
 

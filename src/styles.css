@@ -3512,41 +3512,101 @@ a.status-pill:hover .status-pill-detail {
   text-align: right;
 }
 
-/* ---- "How to read this" in chapters ---- */
+/* ---- Notes and sources (src/components/IndicatorNotes.tsx) ----
+   Reference text, so it is grey; purple disclosures load more charts. */
 
-.chapter .indicator-notes,
-.topic-notes .indicator-notes {
-  margin-top: 28px;
+.notes-row {
+  --notes-pad: 20px;
 }
 
-/* Two disclosures at a chapter's foot sit side by side. Open charts take
-   the full width; notes open in place, one section under another. */
-.chapter-footer {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  /* Same gap as .chapter-charts, so each half lines up with a chart. */
-  gap: 30px 36px;
-  margin-top: 30px;
+/* Cancels .block's padding, so the row runs edge to edge along its foot. */
+.notes-row-card {
+  margin: 16px -20px -20px;
+  border-top: 1px solid var(--line-soft);
 }
 
-.chapter-footer > .chapter-more,
-.chapter-footer > .readme {
-  margin-top: 0;
+.notes-row-group {
+  margin-top: 36px;
+  border-radius: 10px;
+  background: var(--surface);
 }
 
-.chapter-footer > .chapter-more[data-open="true"] {
-  grid-column: 1 / -1;
+.notes-row .t-acc-head {
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: var(--notes-pad);
+  border-radius: 10px;
+  color: var(--muted);
+  transition:
+    color var(--hover-dur),
+    background-color var(--hover-dur);
 }
 
-.chapter-footer .readme-body {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+.notes-row-card .t-acc-head {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.notes-row[data-open="true"] .t-acc-head {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  color: var(--text);
+}
+
+.notes-row .t-acc-head:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* The row meets the card's edges, so the ring is drawn inside it. */
+.notes-row .t-acc-head:focus-visible {
+  outline-offset: -2px;
+}
+
+.notes-row-hint {
+  color: var(--faint);
+  font-size: var(--fs-12);
+}
+
+/* On the right edge: points down when closed, up when open. */
+.notes-row .t-acc-chevron {
+  order: 1;
+  margin-left: auto;
+  transform: none;
+}
+
+.notes-row[data-open="true"] .t-acc-chevron {
+  transform: rotate(180deg);
+}
+
+.notes-row .t-acc-body {
+  padding: 10px var(--notes-pad) 20px;
+}
+
+.notes-row .readme-body {
+  margin-top: 16px;
+}
+
+/* The caveats are the longest list. */
+@media (min-width: 1001px) {
+  .notes-row .readme-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 0.8fr);
+  }
 }
 
 @media (max-width: 640px) {
-  .chapter-footer {
-    grid-template-columns: minmax(0, 1fr);
+  .notes-row {
+    --notes-pad: 14px;
+  }
+
+  .notes-row-card {
+    margin: 12px -14px -16px;
+  }
+
+  .notes-row-hint {
+    display: none;
   }
 }
 
@@ -3568,6 +3628,11 @@ a.status-pill:hover .status-pill-detail {
 
 .topic-notes {
   flex: 1 1 100%;
+}
+
+/* The panel's own gap already spaces it from the charts. */
+.topic-notes .notes-row {
+  margin-top: 0;
 }
 
 /* A rates table cut in two by a disclosure keeps its columns aligned. */

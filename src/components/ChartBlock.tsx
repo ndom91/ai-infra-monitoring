@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Explainer } from "~/domain/explainers";
 import type { Cadence } from "~/domain/types";
 import type { SeriesView } from "~/server/data";
@@ -25,6 +26,9 @@ type Props = {
   // Plot only the first this-many series, so pass them largest first. The
   // table still lists every one.
   maxLines?: number;
+  // Closes the card, below the table. Single-chart rows only: paired charts
+  // are subgrids with rows for just a head and a body.
+  footer?: ReactNode;
 };
 
 export function ChartBlock({
@@ -40,6 +44,7 @@ export function ChartBlock({
   bareTicks,
   height,
   maxLines,
+  footer,
 }: Props) {
   const withData = series.filter((s) => s.points.length > 0);
   const plotted = withData.slice(0, maxLines);
@@ -91,6 +96,7 @@ export function ChartBlock({
         ) : null}
         {stats && series.length > 0 && <SeriesStats series={series} />}
       </div>
+      {footer}
     </div>
   );
 }

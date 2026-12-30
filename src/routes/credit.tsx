@@ -223,6 +223,7 @@ function CreditPage() {
                 "fred.BAMLH0A2HYB",
                 "fred.BAMLH0A3HYC",
               ])}
+              footer={<IndicatorNotes def={indicatorById("credit")} placement="card" />}
             />
           </ChapterCharts>
           <p className="chapter-signal">
@@ -234,7 +235,6 @@ function CreditPage() {
           <Link to="/alerts" className="more">
             See the alert history and the thresholds behind these signals →
           </Link>
-          <IndicatorNotes def={indicatorById("credit")} />
         </Chapter>
 
         <Chapter chapter={rates}>

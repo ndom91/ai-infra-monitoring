@@ -3,7 +3,6 @@ import {
   Chapter,
   ChapterCharts,
   type ChapterDef,
-  ChapterFooter,
   ChapterHeader,
   ChapterLayout,
   ChapterMore,
@@ -241,10 +240,8 @@ function MarketPage() {
               />
             </ChapterCharts>
           ) : null}
-          <ChapterFooter>
-            <SeriesTables series={dcSeries} />
-            <IndicatorNotes def={indicatorById("gpu_rental")} />
-          </ChapterFooter>
+          <IndicatorNotes def={indicatorById("gpu_rental")} placement="group" />
+          <SeriesTables series={dcSeries} />
         </Chapter>
 
         <Chapter chapter={spread}>
@@ -315,9 +312,9 @@ function MarketPage() {
               series={resale}
               bareTicks
               emptyReason="No used-GPU price index we're allowed to use yet. The Coverage page explains why."
+              footer={<IndicatorNotes def={indicatorById("gpu_resale")} placement="card" />}
             />
           </ChapterCharts>
-          <IndicatorNotes def={indicatorById("gpu_resale")} />
         </Chapter>
       </ChapterLayout>
     </>
